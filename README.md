@@ -236,7 +236,7 @@ Yes
 ### Does your new chain of trust disallow booting old GRUB2 builds affected by the CVEs?
 If you had no previous signed shim, say so here. Otherwise a simple _yes_ will do.
 *******************************************************************************
-It is out second submission. Our fist submission did not get signed by Microsoft.
+It is our second submission. Our first submission did not get signed by Microsoft.
 
 *******************************************************************************
 ### If your boot chain of trust includes a Linux kernel:
@@ -286,7 +286,7 @@ This ensures that your new shim+GRUB2 can no longer chainload those older GRUB2 
 
 If this is your first application or you're using a new CA certificate, please say so here.
 *******************************************************************************
-Since our last submission did not get signed by Microsoft, we have reused the same CA certificate.
+Since our last submission did not get signed by Microsoft, we have reused the same CA certificate. We have never distributed a Microsoft-signed shim or a signed GRUB2 binary (our first submission was never signed), so there are no previously-trusted binaries in the field that need to be revoked via vendor_dbx.
 
 *******************************************************************************
 ### Is the Dockerfile in your repository the recipe for reproducing the building of your shim binary?
@@ -432,4 +432,4 @@ For newcomers, the applications labeled as [*easy to review*](https://github.com
 *******************************************************************************
 ### Add any additional information you think we may need to validate this shim signing application.
 *******************************************************************************
-Microsoft asks us to remove fallbak and mok addons from Shim. That is why we are using 2 additional patches since our last submission.
+Microsoft asks us to remove fallback and mok addons from Shim. That is why we are using 2 additional patches since our last submission.

@@ -315,7 +315,7 @@ We have not changed anything in the secureboot chain since our last submission. 
 *******************************************************************************
 ### What is the SHA256 hash of your final shim binary?
 *******************************************************************************
-`7debcf601323c9d05bf31499abeee89f124f6f4ec4f548c08218db2766496e30`
+`6501039dc1986e41c3698453f9222f3cde55dcc48a0d22df39a6a2b75dee5dfb`
 
 *******************************************************************************
 ### How do you manage and protect the keys used in your shim?

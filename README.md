@@ -76,16 +76,13 @@ The security contacts need to be verified before the shim can be accepted. For s
 
 An authorized reviewer will initiate contact verification by sending each security contact a PGP-encrypted email containing random words.
 You will be asked to post the contents of these mails in your `shim-review` issue to prove ownership of the email addresses and PGP keys.
+Please upload the PGP keys to a well-known keyserver like keyserver.ubuntu.com and/or include them in the review as an .asc file, and point to them here.
 *******************************************************************************
 - Name: Damien Lanson
 - Position: R&D Engineer
 - Email address: damien.lanson@zeetim.com
 - PGP key fingerprint: 5d5b0b38a21474df8fa47f28c9f75089b68e35dc
-- https://keyserver.ubuntu.com/pks/lookup?search=damien.lanson%40zeetim.com&fingerprint=on&op=index
-
-(Key should be signed by the other security contacts, pushed to a keyserver
-like keyserver.ubuntu.com, and preferably have signatures that are reasonably
-well known in the Linux community.)
+- File/keyserver location: https://keyserver.ubuntu.com/pks/lookup?search=damien.lanson%40zeetim.com&fingerprint=on&op=index
 
 *******************************************************************************
 ### Who is the secondary contact for security updates, etc.?
@@ -94,11 +91,7 @@ well known in the Linux community.)
 - Position: Chief Technology Officer
 - Email address: sabir.tapory@zeetim.com
 - PGP key fingerprint: 14bcc273b860476a17c741c846ca43df6e49efba
-- https://keyserver.ubuntu.com/pks/lookup?search=sabir.tapory%40zeetim.com&fingerprint=on&op=index
-
-(Key should be signed by the other security contacts, pushed to a keyserver
-like keyserver.ubuntu.com, and preferably have signatures that are reasonably
-well known in the Linux community.)
+- File/keyserver location: https://keyserver.ubuntu.com/pks/lookup?search=sabir.tapory%40zeetim.com&fingerprint=on&op=index
 
 *******************************************************************************
 ### Were these binaries created from the 16.1 shim release tar?
@@ -156,12 +149,12 @@ We use 3 patches:
 
 See https://techcommunity.microsoft.com/t5/hardware-dev-center/nx-exception-for-shim-community/ba-p/3976522 for more details on the signing of shim without NX bit.
 *******************************************************************************
-Yes NX flag is set in our shim. We have used Canonical patches to enforce NX flag in grub. Linux kernel is already NX compatible.
+Yes, the NX flag is set in our shim. GRUB 2.14 sets the NX-compatible flag for EFI images natively (upstream NX support), so no downstream NX patches are needed, and the Linux kernel is already NX-compatible. Our shim is built with MOK_POLICY_REQUIRE_NX.
 *******************************************************************************
 ### What exact implementation of Secure Boot in GRUB2 do you have? (Either Upstream GRUB2 shim_lock verifier or Downstream RHEL/Fedora/Debian/Canonical-like implementation)
 Skip this, if you're not using GRUB2.
 *******************************************************************************
-We are using Canonical implementation of Secure Boot.
+We use a downstream Canonical/Ubuntu-like implementation of Secure Boot: upstream GRUB 2.14 with a subset of Ubuntu's grub2 2.14 (26.04 LTS, 2.14-2ubuntu2) patches applied — the secure-boot patches (`disable-efi-fallback-to-legacy`, `efi-peimage`) and the network patch series for UEFI HTTP Boot / PXE. GRUB 2.14 already provides native NX and the upstream shim-lock loader framework, so no NX backport patches are carried.
 
 *******************************************************************************
 ### Do you have fixes for all the following GRUB2 CVEs applied?
@@ -205,13 +198,36 @@ We are using Canonical implementation of Secure Boot.
   * Details: https://lists.gnu.org/archive/html/grub-devel/2023-10/msg00028.html, SBAT increase to 4
   * CVE-2023-4693
   * CVE-2023-4692
+* February 2025
+  * Details: https://lists.gnu.org/archive/html/grub-devel/2025-02/msg00024.html, SBAT increase to 5
+  * CVE-2024-45774
+  * CVE-2024-45775
+  * CVE-2024-45776
+  * CVE-2024-45777
+  * CVE-2024-45778
+  * CVE-2024-45779
+  * CVE-2024-45780
+  * CVE-2024-45781
+  * CVE-2024-45782
+  * CVE-2024-45783
+  * CVE-2025-0622
+  * CVE-2025-0624
+  * CVE-2025-0677
+  * CVE-2025-0678
+  * CVE-2025-0684
+  * CVE-2025-0685
+  * CVE-2025-0686
+  * CVE-2025-0689
+  * CVE-2025-0690
+  * CVE-2025-1118
+  * CVE-2025-1125
 *******************************************************************************
 All of these CVEs are patched in upstream grub and shim
 
 *******************************************************************************
-### If shim is loading GRUB2 bootloader, and if these fixes have been applied, is the upstream global SBAT generation in your GRUB2 binary set to 4?
+### If shim is loading GRUB2 bootloader, and if these fixes have been applied, is the upstream global SBAT generation in your GRUB2 binary set to 5?
 Skip this, if you're not using GRUB2, otherwise do you have an entry in your GRUB2 binary similar to:  
-`grub,4,Free Software Foundation,grub,GRUB_UPSTREAM_VERSION,https://www.gnu.org/software/grub/`?
+`grub,5,Free Software Foundation,grub,GRUB_UPSTREAM_VERSION,https://www.gnu.org/software/grub/`?
 *******************************************************************************
 Yes
 
@@ -331,16 +347,16 @@ If you are using a downstream implementation of GRUB2 (e.g. from Fedora or Debia
 
 **Remember to post the entries of all the binaries. Apart from your bootloader, you may also be shipping e.g. a firmware updater, which will also have these.**
 
-Hint: run `objcopy --only-section .sbat -O binary YOUR_EFI_BINARY /dev/stdout` to get these entries. Paste them here. Preferably surround each listing with three backticks (\`\`\`), so they render well.
+Hint: run `objcopy --dump-section .sbat=/dev/stdout YOUR_EFI_BINARY` to get these entries. Paste them here. Preferably surround each listing with three backticks (\`\`\`), so they render well.
 *******************************************************************************
 SBAT of GRUB2 binary:
 ```csv
 sbat,1,SBAT Version,sbat,1,https://github.com/rhboot/shim/blob/main/SBAT.md
-grub,4,Free Software Foundation,grub,2.12,https://www.gnu.org/software/grub/
-grub.peimage,2,Canonical,grub2,2.12-5ubuntu7,https://salsa.debian.org/grub-team/grub/-/blob/master/debian/patches/secure-boot/efi-use-peimage-shim.patch
-grub.zeetim,1,Zeetim,grub,2.12,mail:contact@zeetim.com
+grub,5,Free Software Foundation,grub,2.14,https://www.gnu.org/software/grub/
+grub.peimage,2,Canonical,grub2,2.14-2ubuntu2,https://salsa.debian.org/grub-team/grub/-/blob/master/debian/patches/secure-boot/efi-peimage.patch
+grub.zeetim,1,Zeetim,grub,2.14,mail:contact@zeetim.com
 ```
-__Note:__ We are closer to the upstream version of GRUB2 than the Canonical version since we are only using a small subset of their patches. That is why we have only included `grub.peimage` entry.
+__Note:__ We build GRUB from upstream 2.14 and apply a subset of Ubuntu's grub2 2.14 (26.04 LTS) patches — the network series for UEFI HTTP Boot plus the secure-boot patches (`efi-peimage`, `disable-efi-fallback-to-legacy`). Our SBAT therefore carries the upstream `grub` entry (generation 5), Canonical's `grub.peimage` entry, and our own vendor `grub.zeetim` entry. GRUB 2.14 has native NX, so we no longer carry any NX backport patches.
 
 *******************************************************************************
 ### If shim is loading GRUB2 bootloader, which modules are built into your signed GRUB2 image?
@@ -349,14 +365,14 @@ Skip this, if you're not using GRUB2.
 Hint: this is about those modules that are in the binary itself, not the `.mod` files in your filesystem.
 *******************************************************************************
 ```
-part_msdos part_gpt part_msdos fat memdisk squash4 iso9660 cpio loopback
+part_msdos part_gpt fat memdisk squash4 iso9660 cpio loopback ext2 tar
 keylayouts at_keyboard
 all_video gfxterm terminal
 font gettext echo regexp cat
 gcry_sha256 gcry_sha512 gcry_dsa gcry_rsa
 password_pbkdf2 pbkdf2
 efinet tftp http
-linux boot halt reboot minicmd sleep test gzio normal configfile
+linux boot halt reboot minicmd sleep test gzio normal chain configfile search
 peimage
 ```
 
@@ -368,8 +384,9 @@ We are using GRUB2.
 *******************************************************************************
 ### What is the origin and full version number of your bootloader (GRUB2 or systemd-boot or other)?
 *******************************************************************************
-We are downloading grub sources from official website: http://ftp.gnu.org/gnu/grub
-We are using the lastest version: 2.12 .
+We download GRUB sources from the official website: http://ftp.gnu.org/gnu/grub
+
+We use the latest upstream release, GRUB 2.14. On top of it we apply a subset of Ubuntu's grub2 2.14 (26.04 LTS, 2.14-2ubuntu2) patches — the network patch series for UEFI HTTP Boot / PXE and the secure-boot patches (`disable-efi-fallback-to-legacy`, `efi-peimage`). These patches are included in `grub-patches/`. All of the GRUB2 CVE fixes listed above are already in upstream 2.14, and Ubuntu no longer ships NX backports on 2.14 (native NX).
 
 *******************************************************************************
 ### If your shim launches any other components apart from your bootloader, please provide further details on what is launched.

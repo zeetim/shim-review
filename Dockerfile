@@ -33,6 +33,6 @@ RUN make VENDOR_CERT_FILE=../shim-review/zeetim-uefi-ca.cer ${SHIM_BUILD_OPTIONS
 RUN cp shimx64.efi ${BUILD_DIR}/${SHIM_IMAGE}
 WORKDIR ${BUILD_DIR}
 
-RUN objcopy --only-section .sbat -O binary ${SHIM_IMAGE} /dev/stdout
+RUN objcopy --dump-section .sbat=/dev/stdout ${SHIM_IMAGE}
 RUN objdump -x ${SHIM_IMAGE} | grep -E 'SectionAlignment|DllCharacteristics'
 RUN sha256sum ${SHIM_IMAGE}

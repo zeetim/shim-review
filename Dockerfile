@@ -2,14 +2,12 @@ FROM debian:trixie-slim@sha256:020c0d20b9880058cbe785a9db107156c3c75c2ac944a6aa7
 
 ARG SHIM_VERSION="16.1"
 ARG SHIM_SHA256_CHECKSUM="46319cd228d8f2c06c744241c0f342412329a7c630436fce7f82cf6936b1d603"
-ARG SHIM_REVIEW_TAG="zeetim-shim-x64-2025-08-20"
 ARG SHIM_BUILD_OPTIONS="DISABLE_FALLBACK=1 DISABLE_MOK=1 POST_PROCESS_PE_FLAGS=-n MOK_POLICY=MOK_POLICY_REQUIRE_NX"
 # Debian snapshot timestamp: pins EVERY apt package (toolchain included) to a
 # fixed point in time so the shim binary is byte-for-byte reproducible.
 ARG DEBIAN_SNAPSHOT="20260728T000000Z"
 ENV SHIM_IMAGE="shimx64.efi"
 ENV BUILD_DIR="/build"
-ENV SHIM_REVIEW="https://github.com/zeetim/shim-review.git"
 
 ENV DEBIAN_FRONTEND=noninteractive
 # Fix the build timestamp so the PE header (and shim's version string) are
@@ -37,7 +35,12 @@ RUN wget https://github.com/rhboot/shim/releases/download/${SHIM_VERSION}/shim-$
 RUN echo "${SHIM_SHA256_CHECKSUM}  shim-${SHIM_VERSION}.tar.bz2" | sha256sum -c -
 RUN tar xf shim-${SHIM_VERSION}.tar.bz2
 
-RUN git clone ${SHIM_REVIEW} --branch ${SHIM_REVIEW_TAG} shim-review
+# Use the shim-patches and vendor cert from THIS repo (the build context) rather
+# than re-cloning a tagged copy from GitHub. This removes the tag chicken-and-egg
+# (no need to push a tag before pointing the Dockerfile at it) and makes
+# `docker build .` always build the exact tree it is run from.
+COPY shim-patches ${BUILD_DIR}/shim-review/shim-patches
+COPY zeetim-uefi-ca.cer ${BUILD_DIR}/shim-review/zeetim-uefi-ca.cer
 
 WORKDIR ${BUILD_DIR}/shim-${SHIM_VERSION}
 

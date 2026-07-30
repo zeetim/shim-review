@@ -1,0 +1,11 @@
+# Keep the build context small: only shim-patches/, zeetim-uefi-ca.cer and the
+# Dockerfile are needed to build the shim. Everything else is excluded.
+.git
+.github
+build.log
+*.efi
+*.cab
+grub-patches
+docs
+examples
+*.md

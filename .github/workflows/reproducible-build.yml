@@ -1,0 +1,67 @@
+name: reproducible-shim-build
+
+# Builds the shim with `docker build .` — exactly as a shim-review reviewer
+# would — and proves reproducibility:
+#   1. two independent, --no-cache builds must be byte-for-byte identical, and
+#   2. the result must match the shimx64.efi committed in this repo.
+# The Dockerfile pins the base image by digest, freezes all apt packages to a
+# Debian snapshot, and sets SOURCE_DATE_EPOCH, so the build is deterministic.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  reproducible-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Record committed shimx64.efi hash
+        id: committed
+        run: |
+          committed=$(sha256sum shimx64.efi | cut -d' ' -f1)
+          echo "committed=$committed" >> "$GITHUB_OUTPUT"
+          echo "Committed shimx64.efi: $committed"
+
+      - name: Build #1 (docker build .)
+        run: docker build --no-cache -t shim:build1 .
+
+      - name: Build #2 (docker build .)
+        run: docker build --no-cache -t shim:build2 .
+
+      - name: Extract both binaries
+        run: |
+          for n in 1 2; do
+            id=$(docker create "shim:build$n")
+            docker cp "$id:/build/shimx64.efi" "shimx64.efi.build$n"
+            docker rm "$id" >/dev/null
+          done
+
+      - name: Confirm reproducibility
+        run: |
+          committed='${{ steps.committed.outputs.committed }}'
+          h1=$(sha256sum shimx64.efi.build1 | cut -d' ' -f1)
+          h2=$(sha256sum shimx64.efi.build2 | cut -d' ' -f1)
+          echo "committed : $committed"
+          echo "build #1  : $h1"
+          echo "build #2  : $h2"
+          if [ "$h1" != "$h2" ]; then
+            echo "::error::The two builds are NOT byte-identical — build is not reproducible."
+            exit 1
+          fi
+          if [ "$h1" != "$committed" ]; then
+            echo "::error::Reproducible build ($h1) does not match the committed shimx64.efi ($committed)."
+            exit 1
+          fi
+          echo "::notice::Reproducible: both builds are byte-identical and match the committed shimx64.efi ($h1)."
+
+      - name: Show SBAT and PE hardening of the built binary
+        run: |
+          echo "== SBAT section =="
+          objcopy --dump-section .sbat=/dev/stdout shimx64.efi.build1 || true
+          echo "== PE characteristics (DllCharacteristics 0x100 = NX_COMPAT) =="
+          objdump -x shimx64.efi.build1 | grep -E 'SectionAlignment|DllCharacteristics' || true

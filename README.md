@@ -414,7 +414,7 @@ No
 *******************************************************************************
 ### What kernel are you using? Which patches and configuration does it include to enforce Secure Boot?
 *******************************************************************************
-We are using the latest longterm release of the Linux kernel (currently 6.12.20) without additional patches.
+We are using the latest longterm release of the Linux kernel (currently 6.18.41) without additional patches.
 
 *******************************************************************************
 ### What contributions have you made to help us review the applications of other applicants?

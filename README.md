@@ -236,7 +236,7 @@ Yes
 ### Does your new chain of trust disallow booting old GRUB2 builds affected by the CVEs?
 If you had no previous signed shim, say so here. Otherwise a simple _yes_ will do.
 *******************************************************************************
-It is our second submission. Our first submission did not get signed by Microsoft.
+shim 15.8 was rejected by Microsoft (never signed). shim 16.0 was signed by Microsoft but was used only on our own internal, controlled systems — never publicly released or distributed to third parties. This shim 16.1 supersedes it. Since no signed shim of ours has ever been publicly released, there are no distributed old shim hashes to provide to Microsoft for DBX, and there is no publicly-distributed GRUB2 that our chain of trust could boot.
 
 *******************************************************************************
 ### If your boot chain of trust includes a Linux kernel:
@@ -286,7 +286,7 @@ This ensures that your new shim+GRUB2 can no longer chainload those older GRUB2 
 
 If this is your first application or you're using a new CA certificate, please say so here.
 *******************************************************************************
-Since our last submission did not get signed by Microsoft, we have reused the same CA certificate. We have never distributed a Microsoft-signed shim or a signed GRUB2 binary (our first submission was never signed), so there are no previously-trusted binaries in the field that need to be revoked via vendor_dbx.
+We have reused the same CA certificate. shim 16.0 was signed by Microsoft but was used only on our own internal, controlled systems — never publicly released or distributed to third parties. The signed shim and the GRUB2 it booted never left our control, so there are no third-party-obtainable binaries that would need revoking. vendor_dbx is therefore intentionally empty.
 
 *******************************************************************************
 ### Is the Dockerfile in your repository the recipe for reproducing the building of your shim binary?
@@ -381,7 +381,7 @@ font gettext echo regexp cat
 gcry_sha256 gcry_sha512 gcry_dsa gcry_rsa
 password_pbkdf2 pbkdf2
 efinet tftp http
-linux boot halt reboot minicmd sleep test gzio normal chain configfile search
+linux boot halt reboot minicmd sleep test gzio normal configfile search
 peimage
 ```
 

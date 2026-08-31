@@ -255,12 +255,16 @@ Hint: If it does not, we are not likely to sign your shim.
 *******************************************************************************
 We have set the following configuration in the Linux kernel:
 ```conf
-CONFIG_SECURITY_LOCKDOWN_LSM=y 
+CONFIG_SECURITY=y
+CONFIG_SECURITY_LOCKDOWN_LSM=y
 CONFIG_SECURITY_LOCKDOWN_LSM_EARLY=y
 CONFIG_LOCK_DOWN_KERNEL_FORCE_INTEGRITY=y
+CONFIG_LSM="lockdown"
 
 CONFIG_MODULES=y
+CONFIG_MODULE_SIG=y
 CONFIG_MODULE_SIG_FORCE=y
+CONFIG_MODULE_SIG_ALL=y
 ```
 
 *******************************************************************************
@@ -296,7 +300,7 @@ Hint: Prefer using *frozen* packages for your toolchain, since an update to GCC,
 
 If your shim binaries can't be reproduced using the provided Dockerfile, please explain why that's the case, what the differences would be and what build environment (OS and toolchain) is being used to reproduce this build? In this case please write a detailed guide, how to setup this build environment from scratch.
 *******************************************************************************
-Our build is reproducible using "docker build" command. We have also created a Makefile to pass build arguments to Docker. 
+Our build is reproducible using the "docker build" command.
 
 *******************************************************************************
 ### Which files in this repo are the logs for your build?
@@ -378,7 +382,7 @@ part_msdos part_gpt fat memdisk squash4 iso9660 cpio loopback ext2 tar
 keylayouts at_keyboard
 all_video gfxterm terminal
 font gettext echo regexp cat
-gcry_sha256 gcry_sha512 gcry_dsa gcry_rsa
+gcry_sha256 gcry_sha512 gcry_dsa gcry_rsa pgp
 password_pbkdf2 pbkdf2
 efinet tftp http
 linux boot halt reboot minicmd sleep test gzio normal configfile search
